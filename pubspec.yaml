@@ -1,0 +1,67 @@
+name: smart_campus
+description: "SmartCampus – Votre université dans votre poche. Projet académique Flutter."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  # Flutter 3.35+ (Dart 3.9+) : nécessaire pour RadioGroup et
+  # DropdownButtonFormField.initialValue utilisés dans les formulaires.
+  sdk: ^3.9.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Gestion d'état partagée (AuthProvider, puis TaskProvider, etc.)
+  provider: ^6.1.2
+  # Session et comptes locaux (étape 1). SQLite (sqflite) arrivera à l'étape des tâches.
+  shared_preferences: ^2.3.2
+  # Hachage SHA-256 des mots de passe (jamais stockés en clair).
+  crypto: ^3.0.3
+  # Formatage des dates en français.
+  intl: ^0.20.2
+
+  # Base de données locale SQLite (cours, examens, événements, devoirs).
+  sqflite: ^2.4.2
+  # Construction du chemin du fichier de base de données.
+  path: ^1.9.1
+
+  cupertino_icons: ^1.0.8
+
+  # Ouverture de liens externes (navigateur) – étape 6.
+  url_launcher: ^6.3.1
+  # Partage d'un événement vers d'autres applications – étape 6.
+  share_plus: ^10.1.4
+  # API réelle (météo Open-Meteo) – étape 7.
+  http: ^1.2.2
+
+  # Dépendances prévues pour les étapes suivantes (à décommenter le moment venu) :
+  geolocator: ^13.0.2
+  flutter_map: ^7.0.2
+  latlong2: ^0.9.1
+  # flutter_local_notifications: ^18.0.1
+  image_picker: ^1.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/icons/
+
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Poppins-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700

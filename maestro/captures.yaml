@@ -1,0 +1,285 @@
+# SmartCampus : captures d'écran automatiques avec Maestro.
+# À lancer depuis la RACINE du projet (là où se trouve pubspec.yaml) :
+#   maestro test maestro/captures.yaml
+# Les images arrivent dans docs/screenshots/ (créer le dossier avant).
+#
+# Prérequis : émulateur Android démarré (langue de l'émulateur : peu importe),
+# application installée (flutter run une fois). Le flow réinitialise l'app
+# (clearState) : le compte de démonstration est recréé à chaque exécution.
+#
+# ATTENTION : écrit sans pouvoir l'exécuter. Les sélecteurs viennent des
+# textes lus dans le code ; au premier essai, corriger dans Maestro Studio
+# les commandes qui échouent (voir les notes dans la réponse).
+appId: tn.escs.smart_campus
+name: Captures SmartCampus
+---
+# ---------- 0. Préparation ----------
+- setLocation:          # Position simulée : Sfax (Maestro >= 1.39). Sinon, la régler à la main.
+    latitude: 34.7406
+    longitude: 10.7603
+- launchApp:
+    clearState: true
+    permissions:
+      location: allow
+- takeScreenshot: docs/screenshots/01_splash      # le splash dure 2 s : peut être manqué
+
+# ---------- 1. Connexion et inscription ----------
+- extendedWaitUntil:
+    visible: "Se connecter"
+    timeout: 15000
+- takeScreenshot: docs/screenshots/02_connexion
+- tapOn: "Se connecter"                           # champs vides : messages d'erreur
+- takeScreenshot: docs/screenshots/03_connexion_erreurs
+- tapOn: "Créer un compte"
+- extendedWaitUntil:
+    visible: "Créer mon compte"
+    timeout: 8000
+- takeScreenshot: docs/screenshots/04_inscription
+- tapOn: "Créer mon compte"                       # formulaire vide : erreurs
+- takeScreenshot: docs/screenshots/05_inscription_erreurs
+- scrollUntilVisible:
+    element: "Malek"                              # indice du champ Prénom
+    direction: UP
+    timeout: 10000
+# Champs remplis (ASCII uniquement : la saisie de caractères accentués est fragile).
+- tapOn: "Malek"
+- inputText: "Malek"
+- tapOn: "Ben Ali"
+- inputText: "Chouat"
+- tapOn: "prenom.nom@exemple.tn"
+- inputText: "malek.chouat@escs.tn"
+- hideKeyboard
+- tapOn: "Choisissez votre filière"
+- tapOn: "Informatique de Gestion"
+- tapOn: "L3"
+# Les deux champs mot de passe ont le même indice « •••••••• » : une fois le
+# premier rempli, son indice disparaît et le second devient le premier.
+- tapOn:
+    text: "••••••••"
+    index: 0
+- inputText: "campus2026"
+- tapOn:
+    text: "••••••••"
+    index: 0
+- inputText: "campus2026"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Lire les conditions"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Lire les conditions"
+- takeScreenshot: docs/screenshots/06_conditions_utilisation
+- tapOn: "J'accepte"
+- scrollUntilVisible:
+    element: "Créer mon compte"
+    direction: DOWN
+    timeout: 10000
+- takeScreenshot: docs/screenshots/07_inscription_remplie
+- tapOn: "Créer mon compte"
+
+# ---------- 2. Retour sur la connexion, puis accueil ----------
+- extendedWaitUntil:
+    visible: "Se connecter"
+    timeout: 15000
+- takeScreenshot: docs/screenshots/08_connexion_apres_inscription
+- tapOn:
+    text: "••••••••"
+    index: 0
+- inputText: "campus2026"
+- hideKeyboard
+- tapOn:
+    text: "Rester connecté"
+    optional: true
+- tapOn: "Se connecter"
+- extendedWaitUntil:
+    visible: "Devoirs"                            # tuile « Accès rapide »
+    timeout: 20000
+- takeScreenshot: docs/screenshots/09_accueil
+- scroll
+- takeScreenshot: docs/screenshots/10_accueil_suite
+- scroll
+- takeScreenshot: docs/screenshots/11_accueil_evenements
+
+# ---------- 3. Planning ----------
+# Barre de navigation par position (les libellés Planning et Profil existent
+# aussi dans la grille d'accueil) : 4 onglets à 12 %, 37 %, 62 %, 87 % de la largeur.
+- tapOn:
+    point: "37%,94%"
+- extendedWaitUntil:
+    visible: "Jour suivant"
+    timeout: 8000
+# Les jours sans cours affichent « Pas de cours ce jour » : on avance jusqu'à un jour avec cours.
+- runFlow:
+    when:
+      visible: "Pas de cours ce jour"
+    commands:
+      - tapOn: "Jour suivant"
+- runFlow:
+    when:
+      visible: "Pas de cours ce jour"
+    commands:
+      - tapOn: "Jour suivant"
+- runFlow:
+    when:
+      visible: "Pas de cours ce jour"
+    commands:
+      - tapOn: "Jour suivant"
+- takeScreenshot: docs/screenshots/12_planning
+- swipe:                                          # balayage horizontal = jour suivant
+    direction: LEFT
+- takeScreenshot: docs/screenshots/13_planning_jour_suivant
+- tapOn:
+    text: ".*(Développement mobile|Cloud Computing|Data Mining|Anglais des affaires).*"
+    optional: true
+- takeScreenshot: docs/screenshots/14_details_cours
+- back
+
+# ---------- 4. Devoirs ----------
+- tapOn:
+    point: "62%,94%"
+- extendedWaitUntil:
+    visible: "Nouveau devoir"
+    timeout: 8000
+- takeScreenshot: docs/screenshots/15_devoirs
+- longPressOn:                                    # appui long = menu du devoir
+    text: ".*Rapport du mini-projet.*"
+    optional: true
+- takeScreenshot: docs/screenshots/16_devoir_menu_appui_long
+- back
+- tapOn:
+    text: ".*Rapport du mini-projet.*"
+    optional: true
+- takeScreenshot: docs/screenshots/17_details_devoir
+- back
+- tapOn: "Nouveau devoir"
+- takeScreenshot: docs/screenshots/18_formulaire_devoir
+- scrollUntilVisible:
+    element: "Ajouter le devoir"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Ajouter le devoir"                       # champs vides : erreurs
+- takeScreenshot: docs/screenshots/19_formulaire_devoir_erreurs
+- scrollUntilVisible:
+    element: "Ex. : Rapport de TP"
+    direction: UP
+    timeout: 10000
+- tapOn: "Ex. : Rapport de TP"
+- inputText: "Rapport de TP final"
+- hideKeyboard
+- tapOn:
+    text: "Choisissez une matière"
+    optional: true
+- tapOn:
+    text: "Cloud Computing"
+    optional: true
+- scrollUntilVisible:
+    element: "Ajouter le devoir"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Ajouter le devoir"
+- extendedWaitUntil:
+    visible: "Nouveau devoir"
+    timeout: 8000
+- takeScreenshot: docs/screenshots/20_devoir_ajoute
+
+# ---------- 5. Examens et matières ----------
+- tapOn:
+    point: "12%,94%"                              # onglet Accueil
+- scrollUntilVisible:
+    element: "Examens"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Examens"
+- extendedWaitUntil:
+    visible: "Examens et matières"
+    timeout: 8000
+- takeScreenshot: docs/screenshots/21_examens
+- tapOn:
+    text: "Matières"
+    optional: true
+- takeScreenshot: docs/screenshots/22_matieres
+- tapOn:
+    text: "E-marketing"
+    optional: true
+- takeScreenshot: docs/screenshots/23_fiche_matiere
+- back
+- back
+
+# ---------- 6. Événements ----------
+- scrollUntilVisible:
+    element: "Événements"
+    direction: UP
+    timeout: 10000
+- tapOn: "Événements"
+- extendedWaitUntil:
+    visible: "Rechercher un événement ou un lieu"
+    timeout: 8000
+- takeScreenshot: docs/screenshots/24_evenements
+- tapOn: "Rechercher un événement ou un lieu"
+- inputText: "hackathon"
+- hideKeyboard
+- takeScreenshot: docs/screenshots/25_evenements_recherche
+- eraseText: 20
+- tapOn:
+    text: "Ajouter aux favoris"                  # info-bulle du cœur
+    index: 0
+- tapOn: "Favoris"                                # pastille de filtre
+- takeScreenshot: docs/screenshots/26_evenements_favoris
+- tapOn: "Favoris"
+- tapOn: "Conférence : l'IA au service du e-commerce"
+- extendedWaitUntil:
+    visible: "Partager"
+    timeout: 8000
+- takeScreenshot: docs/screenshots/27_details_evenement
+- tapOn: "Partager"
+- takeScreenshot: docs/screenshots/28_partage_android
+- back
+- back
+
+# ---------- 7. Campus ----------
+- scrollUntilVisible:
+    element: "Campus"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Campus"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: docs/screenshots/29_campus_carte
+- tapOn: "Ma position"
+- waitForAnimationToEnd:
+    timeout: 6000
+- takeScreenshot: docs/screenshots/30_campus_position_distances
+- tapOn: "Rechercher un lieu"
+- inputText: "Biblio"
+- hideKeyboard
+- takeScreenshot: docs/screenshots/31_campus_recherche
+- back
+
+# ---------- 8. Profil, paramètres, thème sombre ----------
+- tapOn:
+    point: "87%,94%"
+- takeScreenshot: docs/screenshots/32_profil
+- tapOn: "Modifier le profil"
+- takeScreenshot: docs/screenshots/33_modifier_profil
+- back
+- tapOn: "Paramètres"
+- takeScreenshot: docs/screenshots/34_parametres_clair
+- tapOn: "Sombre"
+- waitForAnimationToEnd
+- takeScreenshot: docs/screenshots/35_parametres_sombre
+- back
+- tapOn:
+    point: "12%,94%"
+- takeScreenshot: docs/screenshots/36_accueil_sombre
+- tapOn:
+    point: "87%,94%"
+- tapOn: "Paramètres"
+- tapOn: "Clair"                                  # remet le thème clair
+- back
+- scrollUntilVisible:
+    element: "Se déconnecter"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Se déconnecter"
+- takeScreenshot: docs/screenshots/37_confirmation_deconnexion
+- back
